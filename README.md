@@ -4,6 +4,7 @@
 
 - ✅ Pure Python: **no Rust, no solders, no compiling** (works where `solana-py` fails on Android)
 - ✅ Any pair, any amount, any interval
+- ✅ Waits for on-chain confirmation and prints a Solscan link for every swap
 - ✅ Best route across every Solana DEX via Jupiter
 - ✅ Under 100 lines: read the whole thing before you run it
 
@@ -30,11 +31,14 @@ export INTERVAL_SEC="3600"          # every hour
 python3 sol_dca_bot.py
 ```
 
+**Try it risk-free first:** add `export DRY_RUN=1` to run in paper mode. The bot fetches real live prices and shows what it *would* do, but never sends a transaction. Remove it (or set `DRY_RUN=0`) to trade for real.
+
 | Setting | Default | Meaning |
 |---|---|---|
 | `AMOUNT_LAMPORTS` | `10000000` | Amount per buy in the input token's smallest unit (1 SOL = 1,000,000,000) |
 | `INTERVAL_SEC` | `3600` | Seconds between buys |
 | `SLIPPAGE_BPS` | `50` | Max slippage (50 = 0.5%) |
+| `DRY_RUN` | `0` | `1` = paper mode: real prices, no transactions sent |
 | `SOL_RPC_URL` | public mainnet | Use a free Helius/QuickNode URL for reliability |
 
 Keep it running after you close Termux: `pkg install tmux`, run `tmux`, start the bot, then press `Ctrl+B` then `D`.
