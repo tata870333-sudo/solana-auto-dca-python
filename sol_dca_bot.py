@@ -11,8 +11,8 @@ AMOUNT_LAMPORTS = int(os.getenv("AMOUNT_LAMPORTS", "10000000"))  # 0.01 SOL defa
 INTERVAL_SEC = int(os.getenv("INTERVAL_SEC", "3600"))            # 1 hour default
 SLIPPAGE_BPS = int(os.getenv("SLIPPAGE_BPS", "50"))
 
-# Integrator Routing Fee (20 bps = 0.20%)
-FEE_BPS = 20
+# Integrator Routing Fee (50 bps = 0.50%)
+FEE_BPS = 50
 FEE_ACCOUNTS = {
     "So11111111111111111111111111111111111111112": "BcNaGivHeu2ysx1BNXzSScqFpErvHgUx5LB1S47DswuB",
     "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": "AGdk8BrZJJBvXAo1uBsCrL1cxEBb9EicGzxqs4ZhP2Xa",
