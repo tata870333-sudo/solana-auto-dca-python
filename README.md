@@ -30,7 +30,7 @@ Get a **free Jupiter API key** at https://portal.jup.ag (needed for quotes).
 ## ▶️ Run
 
 ```bash
-export SOL_PRIVATE_KEY="your_base58_private_key"
+read -rsp "Private key (hidden): " SOL_PRIVATE_KEY && export SOL_PRIVATE_KEY   # never type the key into a command
 export JUP_API_KEY="your_jupiter_key"
 export INPUT_MINT="So11111111111111111111111111111111111111112"    # pay with SOL
 export OUTPUT_MINT="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"   # buy USDC (any mint works)
