@@ -8,7 +8,15 @@
 - ✅ Best route across every Solana DEX via Jupiter
 - ✅ Under 100 lines: read the whole thing before you run it
 
-## 📱 Install (Android Termux or any Linux)
+## ⚡ Fastest install (one command)
+
+```bash
+pip install solana-termux-bots
+```
+
+Then run **`sol-dca`** with the same settings shown below. It's also on [PyPI](https://pypi.org/project/solana-termux-bots/).
+
+## 📱 Install from source (Android Termux or any Linux)
 
 ```bash
 pkg install python git -y        # Termux. On Linux: sudo apt install python3 git
