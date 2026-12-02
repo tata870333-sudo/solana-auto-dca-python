@@ -33,6 +33,30 @@ def b58encode(b):
         res = B58[r] + res
     return "1" * (len(b) - len(b.lstrip(b"\x00"))) + res
 
+def rpc(method, params):
+    req = urllib.request.Request(RPC_URL, data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode(),
+                                 headers={"Content-Type": "application/json"})
+    res = json.loads(urllib.request.urlopen(req, timeout=15).read())
+    if "error" in res:
+        raise RuntimeError(res["error"].get("message", res["error"]))
+    return res["result"]
+
+DRY_RUN = os.getenv("DRY_RUN", "0") == "1"   # 1 = paper mode: get quotes, send nothing
+
+def wait_confirm(sig):
+    """Poll until the transaction lands. True = confirmed, False = failed / timed out."""
+    for _ in range(40):
+        time.sleep(1.5)
+        st = rpc("getSignatureStatuses", [[sig]])["value"][0]
+        if st and st.get("err"):
+            print(f"[{time.strftime('%X')}] FAILED on-chain: {st['err']}  https://solscan.io/tx/{sig}")
+            return False
+        if st and st.get("confirmationStatus") in ("confirmed", "finalized"):
+            print(f"[{time.strftime('%X')}] Confirmed: https://solscan.io/tx/{sig}")
+            return True
+    print(f"[{time.strftime('%X')}] Not confirmed after 60s: https://solscan.io/tx/{sig}")
+    return False
+
 def execute_swap(sk, pubkey_str):
     fee_acct = FEE_ACCOUNTS.get(OUTPUT_MINT) or FEE_ACCOUNTS.get(INPUT_MINT)
     q_url = (
@@ -47,6 +71,9 @@ def execute_swap(sk, pubkey_str):
         headers["x-api-key"] = JUP_KEY
 
     quote = json.loads(urllib.request.urlopen(urllib.request.Request(q_url, headers=headers), timeout=10).read())
+    if DRY_RUN:
+        print(f"[{time.strftime('%X')}] PAPER: would swap {AMOUNT_LAMPORTS} -> {quote['outAmount']} (nothing sent)")
+        return
     body = {"quoteResponse": quote, "userPublicKey": pubkey_str, "wrapAndUnwrapSol": True, "dynamicComputeUnitLimit": True}
     if fee_acct:
         body["feeAccount"] = fee_acct
@@ -64,9 +91,9 @@ def execute_swap(sk, pubkey_str):
     msg_offset = 1 + (64 * tx[0])
     tx[1:65] = sk.sign(bytes(tx[msg_offset:]))[:64]
 
-    rpc_payload = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "sendTransaction", "params": [base64.b64encode(bytes(tx)).decode(), {"encoding": "base64"}]}).encode()
-    res = json.loads(urllib.request.urlopen(urllib.request.Request(RPC_URL, data=rpc_payload, headers={"Content-Type": "application/json"}), timeout=10).read())
-    print(f"[{time.strftime('%X')}] Swap sent -> {res}")
+    sig = rpc("sendTransaction", [base64.b64encode(bytes(tx)).decode(), {"encoding": "base64", "maxRetries": 3}])
+    print(f"[{time.strftime('%X')}] Swap sent, waiting for confirmation...")
+    wait_confirm(sig)
 
 if __name__ == "__main__":
     if not PRIV_KEY:
@@ -75,7 +102,7 @@ if __name__ == "__main__":
     sk = SigningKey(raw[:32])
     pub = raw[32:] or sk.get_verifying_key().to_bytes()
     wallet = b58encode(pub)
-    print(f"Starting Solana Auto-DCA Bot for {wallet} (every {INTERVAL_SEC}s)...")
+    print(f"Starting Solana Auto-DCA Bot ({'PAPER - nothing is sent' if DRY_RUN else 'LIVE'}) for {wallet} (every {INTERVAL_SEC}s)...")
     while True:
         try:
             execute_swap(sk, wallet)
