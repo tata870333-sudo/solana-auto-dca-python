@@ -1,10 +1,62 @@
-# Pure-Python Solana Auto-DCA Bot (Termux / No-Rust)
+# Solana Auto-DCA Bot (Python, runs on Android Termux)
 
-Lightweight Solana DCA bot using Jupiter Swap API v1 and pure25519.
+**Dollar-cost average into any Solana token automatically**: SOL, USDC, JUP, BONK, WIF, or any mint. One small Python file, best prices via [Jupiter](https://jup.ag), runs on your phone with Termux or on a $5 VPS.
 
-## Run
+- ✅ Pure Python: **no Rust, no solders, no compiling** (works where `solana-py` fails on Android)
+- ✅ Any pair, any amount, any interval
+- ✅ Best route across every Solana DEX via Jupiter
+- ✅ Under 100 lines: read the whole thing before you run it
 
-    pip install pure25519
-    export SOL_PRIVATE_KEY="your_base58_key"
-    export JUP_API_KEY="your_jup_key"
-    python3 sol_dca_bot.py
+## 📱 Install (Android Termux or any Linux)
+
+```bash
+pkg install python git -y        # Termux. On Linux: sudo apt install python3 git
+pip install pure25519            # pure-Python signing: no Rust, no compiling
+git clone https://github.com/tata870333-sudo/solana-auto-dca-python
+cd solana-auto-dca-python
+```
+
+Get a **free Jupiter API key** at https://portal.jup.ag (needed for quotes).
+
+## ▶️ Run
+
+```bash
+export SOL_PRIVATE_KEY="your_base58_private_key"
+export JUP_API_KEY="your_jupiter_key"
+export INPUT_MINT="So11111111111111111111111111111111111111112"    # pay with SOL
+export OUTPUT_MINT="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"   # buy USDC (any mint works)
+export AMOUNT_LAMPORTS="10000000"   # 0.01 SOL per buy
+export INTERVAL_SEC="3600"          # every hour
+python3 sol_dca_bot.py
+```
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `AMOUNT_LAMPORTS` | `10000000` | Amount per buy in the input token's smallest unit (1 SOL = 1,000,000,000) |
+| `INTERVAL_SEC` | `3600` | Seconds between buys |
+| `SLIPPAGE_BPS` | `50` | Max slippage (50 = 0.5%) |
+| `SOL_RPC_URL` | public mainnet | Use a free Helius/QuickNode URL for reliability |
+
+Keep it running after you close Termux: `pkg install tmux`, run `tmux`, start the bot, then press `Ctrl+B` then `D`.
+
+## ⚠️ Read before running
+
+- **Use a fresh wallet** with only what you can afford to lose. Your private key stays on your device and is only used to sign locally.
+- Trading bots can and do lose money. Memecoins are extremely volatile. This is not financial advice.
+- Start small (the defaults are tiny on purpose) and watch it for a day.
+
+## 💸 Fee transparency
+
+Swaps routed through this bot include a **0.20% (20 bps) platform fee** on pairs involving SOL or USDC, collected on-chain by Jupiter. It supports continued development. You can see it in the code (`FEE_BPS`) and in every quote. Nothing else is charged.
+
+## 🔗 More free Solana bots (same setup, all Termux-ready)
+
+| Bot | What it does |
+|---|---|
+| [solana-auto-dca-python](https://github.com/tata870333-sudo/solana-auto-dca-python) | Buy any token on a schedule (dollar-cost averaging) |
+| [solana-copy-trader-python](https://github.com/tata870333-sudo/solana-copy-trader-python) | Mirror a wallet's buys and sells automatically |
+| [solana-dip-sniper-python](https://github.com/tata870333-sudo/solana-dip-sniper-python) | Buy dips, auto take-profit |
+
+Prefer tapping to typing? Swap in your browser: **https://web-rosy-five-czezijxz7z.vercel.app**
+
+⭐ **If this saved you time, star the repo** so other Termux traders can find it.
